@@ -1,0 +1,101 @@
+titulo,descricao,categoria,prioridade
+"Internet fora do ar no setor","Toda a sala da secretaria está sem internet desde as 8h, ninguém consegue acessar os sistemas.",Rede,Alta
+"Wi-Fi caindo toda hora","O wifi do terceiro andar cai a cada 10 minutos e volta sozinho.",Rede,Média
+"VPN não conecta de casa","Ao tentar conectar na VPN aparece erro de autenticação e a conexão cai.",Rede,Alta
+"Ponto de rede sem link","O ponto de rede da mesa 12 não acende, cabo testado e sem sinal.",Rede,Média
+"Lentidão na rede interna","A rede está muito lenta para abrir arquivos no servidor desde ontem.",Rede,Média
+"DNS não resolve sites internos","Os sistemas internos não abrem, mensagem de DNS não encontrado.",Rede,Alta
+"Switch com porta queimada","Duas portas do switch do segundo andar pararam de funcionar.",Rede,Média
+"Queda de rede no prédio anexo","Prédio anexo inteiro sem rede após a queda de energia.",Rede,Alta
+"IP duplicado na rede","Mensagem de conflito de endereço IP ao ligar o computador.",Rede,Baixa
+"Configurar nova VLAN","Preciso criar uma VLAN nova para o setor de arquivos.",Rede,Baixa
+"Esqueci minha senha","Não consigo entrar no sistema, esqueci a senha e o e-mail de recuperação não chega.",Acesso,Média
+"Usuário bloqueado no AD","Minha conta foi bloqueada após várias tentativas de senha errada.",Acesso,Alta
+"Liberar acesso ao sistema PJe","Novo servidor precisa de acesso ao PJe para trabalhar nos processos.",Acesso,Média
+"Certificado digital vencido","Meu certificado digital venceu e não consigo assinar documentos.",Acesso,Alta
+"Criar usuário para estagiário","Preciso criar login e e-mail para a nova estagiária do setor.",Acesso,Baixa
+"Permissão negada em pasta compartilhada","Não tenho acesso à pasta do setor, aparece acesso negado.",Acesso,Média
+"Segundo fator não chega","O código de autenticação em dois fatores não chega no meu celular.",Acesso,Alta
+"Alterar grupo de acesso","Preciso trocar o usuário de grupo no Active Directory.",Acesso,Baixa
+"Login expirou","O sistema pede para trocar a senha a cada login, mesmo após a troca.",Acesso,Média
+"Desativar conta de ex-servidor","Servidor desligado, preciso desativar o acesso dele aos sistemas.",Acesso,Média
+"Sistema trava ao abrir processo","O sistema trava e fecha sozinho quando tento abrir um processo grande.",Software,Alta
+"Erro 500 no sistema interno","Ao salvar um documento aparece erro 500 na tela.",Software,Alta
+"Atualizar o Office","Preciso atualizar o pacote Office para a versão mais recente.",Software,Baixa
+"Relatório não gera PDF","O botão de gerar PDF do relatório não faz nada.",Software,Média
+"Instalar novo software","Preciso instalar o leitor de PDF atualizado no meu computador.",Software,Baixa
+"Sistema lento após atualização","Depois da atualização de ontem o sistema ficou muito lento.",Software,Média
+"E-mail não sincroniza","O Outlook não sincroniza os e-mails novos desde hoje de manhã.",Software,Média
+"Licença do software expirada","Aparece aviso de licença expirada ao abrir o programa.",Software,Média
+"Tela azul ao abrir aplicativo","Toda vez que abro o aplicativo o computador dá tela azul.",Software,Alta
+"Configurar assinatura de e-mail","Preciso configurar a assinatura padrão no e-mail corporativo.",Software,Baixa
+"Computador não liga","Aperto o botão e o computador não liga, nenhuma luz acende.",Hardware,Alta
+"Monitor com tela piscando","O monitor fica piscando e às vezes apaga sozinho.",Hardware,Média
+"Teclado com teclas falhando","Várias teclas do teclado não funcionam, preciso de outro.",Hardware,Baixa
+"Notebook superaquecendo","O notebook esquenta muito e desliga sozinho durante o trabalho.",Hardware,Média
+"HD com barulho estranho","O computador faz barulho estranho e demora para iniciar.",Hardware,Média
+"Trocar bateria do notebook","A bateria não segura carga por mais de 10 minutos.",Hardware,Baixa
+"Computador do plenário parado","O computador usado nas audiências não liga, audiência marcada para hoje.",Hardware,Alta
+"Mouse sem fio não funciona","O mouse parou de responder mesmo com pilha nova.",Hardware,Baixa
+"Memória insuficiente","O computador trava com vários programas abertos, pouca memória RAM.",Hardware,Média
+"Fonte queimada","Sentiu cheiro de queimado e o computador desligou, não liga mais.",Hardware,Alta
+"Impressora não imprime","Envio o documento e nada sai na impressora do setor.",Impressão,Média
+"Impressora com atolamento","Papel atolado dentro da impressora, não consigo tirar.",Impressão,Baixa
+"Fila de impressão parada","Vários documentos presos na fila e nenhuma impressora imprime.",Impressão,Alta
+"Impressão saindo falhada","As impressões saem com listras e manchas, parece falta de toner.",Impressão,Média
+"Instalar impressora nova","Chegou uma impressora nova e preciso instalar no setor.",Impressão,Baixa
+"Impressora fora da rede","A impressora aparece como offline para todos os computadores.",Impressão,Média
+"Digitalização não funciona","O scanner da multifuncional não digitaliza para o e-mail.",Impressão,Média
+"Trocar toner","Preciso trocar o toner da impressora do segundo andar.",Impressão,Baixa
+"Impressora imprimindo sozinha","A impressora imprime páginas em branco sozinha durante a noite.",Impressão,Baixa
+"Impressora da audiência parada","A impressora usada para imprimir as atas parou antes da audiência.",Impressão,Alta
+Sem acesso à internet na sala 3,Os computadores da sala 3 perderam a conexão com a internet depois do almoço.,Rede,Alta
+Sinal do wifi fraco no corredor,"O wifi mal chega no final do corredor, a conexão vive caindo.",Rede,Baixa
+Internet lenta para abrir o e-mail,A internet está tão lenta que o e-mail demora minutos para carregar.,Rede,Média
+Não consigo acessar a intranet,A página da intranet não carrega em nenhum computador do setor.,Rede,Alta
+Cabo de rede danificado,O cabo de rede da minha mesa está com o conector quebrado.,Rede,Baixa
+Rede cai quando chove,Toda vez que chove forte a rede do prédio cai.,Rede,Média
+Computador sem IP válido,Aparece a mensagem de IP inválido e o computador fica sem rede.,Rede,Média
+Roteador reiniciando sozinho,O roteador do andar reinicia sozinho várias vezes ao dia.,Rede,Média
+Acesso remoto instável,A conexão remota cai no meio das audiências por vídeo.,Rede,Alta
+Liberar porta no firewall,Preciso liberar uma porta no firewall para o novo sistema.,Rede,Baixa
+Não recebo o e-mail de redefinição,Solicitei a redefinição de senha e o e-mail nunca chega.,Acesso,Média
+Conta desativada por engano,Minha conta foi desativada e não consigo trabalhar.,Acesso,Alta
+Senha expirou e não consigo trocar,O sistema diz que a senha expirou mas não aceita a nova senha.,Acesso,Média
+Acesso ao drive bloqueado,Não consigo abrir os arquivos do drive compartilhado do setor.,Acesso,Média
+Cadastrar digital no controle de acesso,Preciso cadastrar minha digital na catraca do prédio.,Acesso,Baixa
+Usuário novo sem acesso ao e-mail,O usuário criado ontem não consegue entrar no e-mail corporativo.,Acesso,Média
+Trocar senha do wifi corporativo,Preciso da senha nova do wifi para os visitantes da reunião.,Acesso,Baixa
+Perfil sem permissão no sistema,Meu perfil não tem permissão para aprovar os documentos.,Acesso,Média
+Token de acesso vencido,O aplicativo diz que o token venceu e pede login toda hora.,Acesso,Média
+Bloqueio após férias,Voltei de férias e minha conta está bloqueada por inatividade.,Acesso,Alta
+Sistema não abre após login,Faço login e o sistema fecha antes de mostrar a tela inicial.,Software,Alta
+Botão de salvar não funciona,"Clico em salvar e nada acontece, perco tudo o que digitei.",Software,Alta
+Planilha com fórmulas quebradas,Depois da atualização as fórmulas da planilha pararam de calcular.,Software,Média
+Navegador travando com o sistema,O sistema só funciona em um navegador antigo que trava toda hora.,Software,Média
+Erro ao exportar relatório em Excel,A exportação para Excel falha e mostra mensagem de erro genérica.,Software,Média
+Aplicativo não abre no celular,O aplicativo corporativo fecha sozinho ao abrir no celular.,Software,Média
+Atualização do antivírus travada,O antivírus está com a atualização travada há três dias.,Software,Baixa
+Ícones sumiram da área de trabalho,Depois da reinicialização os ícones sumiram da área de trabalho.,Software,Baixa
+Sistema duplicando registros,O sistema está criando registros duplicados quando salvo duas vezes.,Software,Alta
+Fonte muito pequena no sistema,A letra do sistema ficou minúscula e não consigo aumentar.,Software,Baixa
+Notebook com tela preta,"O notebook liga mas a tela fica preta, só ouço o cooler.",Hardware,Alta
+HD externo não reconhecido,O computador não reconhece o HD externo com os arquivos do setor.,Hardware,Média
+Ventoinha fazendo barulho,A ventoinha do computador está muito barulhenta e vibrando.,Hardware,Baixa
+Webcam não funciona na reunião,A webcam não aparece nas videoconferências.,Hardware,Média
+Carregador do notebook com mau contato,O carregador só carrega se ficar numa posição exata.,Hardware,Baixa
+Tecla de espaço solta,A tecla de espaço do notebook está solta e falhando.,Hardware,Baixa
+Servidor apitando sem parar,O servidor da sala técnica está apitando e com luz vermelha.,Hardware,Alta
+Projetor da sala de reunião sem imagem,O projetor liga mas não mostra a imagem do notebook.,Hardware,Média
+Leitor de cartão não lê crachá,O leitor de crachá da porta não está reconhecendo ninguém.,Hardware,Alta
+Computador reiniciando sozinho,O computador reinicia do nada várias vezes por dia.,Hardware,Alta
+Impressora imprimindo borrado,"As impressões saem borradas, parece problema no cilindro.",Impressão,Média
+Toner acabando rápido,"O toner novo durou menos de uma semana, deve ter vazamento.",Impressão,Baixa
+Impressora não liga,A impressora não liga mesmo com o cabo de energia conectado.,Impressão,Média
+Papel enroscando sempre,Toda impressão enrosca o papel na bandeja de entrada.,Impressão,Média
+Impressão frente e verso falhando,"A opção de frente e verso não funciona, sai tudo em folhas separadas.",Impressão,Baixa
+Falta instalar driver da impressora,Formatei o computador e falta instalar o driver da impressora.,Impressão,Baixa
+Impressora com erro de comunicação,O computador mostra erro de comunicação com a impressora.,Impressão,Média
+Digitalização saindo cortada,Os documentos digitalizados saem com as bordas cortadas.,Impressão,Baixa
+Impressora compartilhada sumiu,A impressora compartilhada desapareceu da lista de dispositivos.,Impressão,Média
+Imprimir crachás para evento,Preciso configurar a impressora para imprimir os crachás do evento de amanhã.,Impressão,Média

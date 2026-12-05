@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triagem de Chamados com IA — Demonstração ao vivo | Matheus Brasil</title>
+<meta name="description" content="Demonstração da Triagem inteligente de chamados de suporte com IA: escreva um chamado e veja a categoria, a prioridade, a sugestão de primeira resposta e a meta de SLA.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #111111; color: #e5e5e5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  a { color: #00ff9d; }
+  h1 { font-size: 28px; margin: 0 0 8px; color: #fff; }
+  h1 span { color: #00ff9d; }
+  .sub { color: #9ca3af; margin: 0 0 24px; line-height: 1.5; }
+  .card { background: #161616; border: 1px solid #2a2a2a; border-radius: 14px; padding: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 8px; color: #fff; }
+  textarea { width: 100%; min-height: 130px; background: #1f1f1f; color: #e5e5e5; border: 1px solid #333; border-radius: 10px; padding: 12px; font-size: 15px; font-family: inherit; resize: vertical; }
+  textarea:focus { outline: 2px solid #00ff9d; border-color: #00ff9d; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .examples button { background: #222; color: #e5e5e5; border: 1px solid #333; border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+  .examples button:hover { border-color: #00ff9d; color: #00ff9d; }
+  .analyze { width: 100%; background: #00ff9d; color: #000; border: none; border-radius: 10px; padding: 13px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+  .analyze:hover { opacity: .9; }
+  #result { display: none; margin-top: 20px; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
+  .metric { flex: 1 1 140px; background: #1f1f1f; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px; }
+  .metric .k { font-size: 12px; color: #9ca3af; text-transform: uppercase; letter-spacing: .5px; }
+  .metric .v { font-size: 20px; font-weight: 800; color: #fff; margin-top: 4px; }
+  .metric .v.alta { color: #ff5f57; }
+  .metric .v.media { color: #febc2e; }
+  .metric .v.baixa { color: #00ff9d; }
+  .bar-wrap { height: 12px; background: #2a2a2a; border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+  .bar { height: 100%; border-radius: 999px; background: #00ff9d; }
+  .prob { font-size: 14px; color: #9ca3af; }
+  .tip { margin-top: 14px; background: #1f1f1f; border-left: 3px solid #00ff9d; padding: 12px; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; }
+  .tip strong { color: #fff; }
+  .note { margin-top: 24px; font-size: 13px; color: #9ca3af; line-height: 1.6; }
+  footer { margin-top: 32px; font-size: 13px; color: #9ca3af; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Triagem inteligente <span>de chamados</span></h1>
+  <p class="sub">Escreva um chamado de suporte como um usuário escreveria e a demonstração classifica a categoria, a prioridade, sugere a primeira resposta e indica a meta de SLA. Versão estática (HTML + JS) do projeto em Python com TF-IDF + Regressão Logística.</p>
+
+  <div class="card">
+    <label for="chamadoText">Texto do chamado</label>
+    <textarea id="chamadoText" placeholder="Ex.: A internet do setor caiu e ninguém consegue acessar os sistemas."></textarea>
+    <div class="examples">
+      <button type="button" data-ex="rede">Exemplo: rede fora do ar (urgente)</button>
+      <button type="button" data-ex="acesso">Exemplo: liberar acesso ao PJe</button>
+      <button type="button" data-ex="impressao">Exemplo: impressora não imprime</button>
+    </div>
+    <button class="analyze" type="button" id="analyzeBtn">Classificar chamado</button>
+
+    <div id="result">
+      <div class="metrics">
+        <div class="metric"><div class="k">Categoria</div><div class="v" id="cat"></div></div>
+        <div class="metric"><div class="k">Prioridade</div><div class="v" id="pri"></div></div>
+        <div class="metric"><div class="k">Confiança</div><div class="v" id="conf"></div></div>
+      </div>
+      <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+      <div class="prob" id="prob"></div>
+      <div class="tip" id="sugestao"></div>
+      <div class="tip" id="sla"></div>
+    </div>
+  </div>
+
+  <p class="note">Como funciona: a versão em Python treina dois classificadores TF-IDF + Regressão Logística sobre 100 chamados de exemplo em português (5 categorias: Rede, Acesso, Software, Hardware e Impressão), com prioridade híbrida — o modelo é ajustado por regras explícitas de impacto (ex.: "todo o setor parado", "audiência hoje"). Esta página replica as regras de palavras-chave por categoria e as regras de impacto da prioridade. É uma demonstração: a confiança aqui é uma estimativa, não a saída do modelo treinado.</p>
+  <footer>Projeto de <a href="https://math4ez.github.io/Portfolio-PRINCIPAL/">Matheus Brasil</a> · Código-fonte no <a href="https://github.com/math4ez/triagem-ia-chamados-suporte">GitHub</a></footer>
+</div>
+
+<script>
+const EXEMPLOS = {
+  rede: "A internet do setor caiu e ninguém consegue acessar os sistemas. Toda a sala da secretaria está sem internet desde as 8h.",
+  acesso: "Preciso liberar o acesso ao sistema PJe para o novo servidor do setor, para ele trabalhar nos processos.",
+  impressao: "A impressora do segundo andar não imprime e a fila de impressão está travada com vários documentos."
+};
+
+const CATEGORIAS = [
+  { nome: "Rede", padroes: ["internet", "wifi", "wi-fi", "rede", "vpn", "dns", "switch", "cabo de rede", "ponto de rede", "sem internet", "fora do ar", "lentidão", "lenta", "link", "ip duplicado", "vlan"] },
+  { nome: "Acesso", padroes: ["senha", "login", "acesso", "bloquead", "usuário", "usuario", "active directory", "certificado", "autenticação", "dois fatores", "permissão", "pje", "criar usuário", "criar login"] },
+  { nome: "Software", padroes: ["sistema", "erro", "travando", "trava", "tela azul", "erro 500", "software", "programa", "aplicativo", "atualização", "versão", "não abre", "mensagem de erro"] },
+  { nome: "Hardware", padroes: ["notebook", "computador", "não liga", "tela", "teclado", "mouse", "monitor", "desliga sozinho", "reinicia sozinho", "apitando", "cheiro de queimado", "fonte", "memória", "hd", "bateria"] },
+  { nome: "Impressão", padroes: ["impressora", "imprimir", "imprime", "impressão", "toner", "papel", "fila de impressão", "atolamento"] }
+];
+
+const SUGESTOES = {
+  "Rede": "Verificar link, switch e DHCP do setor; testar outro ponto de rede e confirmar se o problema atinge um usuário ou todo o setor.",
+  "Acesso": "Confirmar o usuário no Active Directory, verificar bloqueio, grupos de acesso e validade de senha/certificado.",
+  "Software": "Reproduzir o erro, registrar a mensagem exata e verificar versão, atualizações recentes e logs do sistema.",
+  "Hardware": "Fazer diagnóstico físico (cabos, fonte, memória), testar com outro equipamento e avaliar necessidade de troca.",
+  "Impressão": "Verificar fila de impressão, status da impressora na rede, toner e atolamento de papel."
+};
+
+const SLA = {
+  "Alta": "1ª resposta em 1h · resolução em 4h",
+  "Média": "1ª resposta em 4h · resolução em 8h",
+  "Baixa": "1ª resposta em 8h · resolução em 24h"
+};
+
+const SINAIS_ALTA = ["ninguém consegue", "todo o setor", "toda a sala", "prédio inteiro", "anexo inteiro", "audiência", "não consigo trabalhar", "urgente", "parado", "parada", "sem rede", "fora do ar", "bloquead", "tela azul", "erro 500", "não consigo acessar", "não consigo entrar", "venceu", "vencido", "desliga sozinho", "reinicia sozinho", "não liga", "apitando", "cheiro de queimado"];
+const SINAIS_BAIXA = ["configurar", "instalar", "criar usuário", "criar login", "trocar", "cadastrar", "quando puder", "preciso de outro", "atualizar o office", "assinatura de e-mail"];
+
+function analisar() {
+  const texto = document.getElementById("chamadoText").value.trim();
+  if (!texto) { alert("Escreva um chamado ou escolha um exemplo primeiro."); return; }
+  const t = texto.toLowerCase();
+  let melhor = CATEGORIAS[0], melhorHits = -1;
+  CATEGORIAS.forEach(c => {
+    const hits = c.padroes.filter(p => t.includes(p)).length;
+    if (hits > melhorHits) { melhorHits = hits; melhor = c; }
+  });
+  const confianca = Math.min(92, 55 + 12 * Math.max(0, melhorHits));
+  let prioridade = "Média";
+  if (SINAIS_ALTA.some(s => t.includes(s))) prioridade = "Alta";
+  else if (SINAIS_BAIXA.some(s => t.includes(s))) prioridade = "Baixa";
+  const r = document.getElementById("result");
+  r.style.display = "block";
+  document.getElementById("cat").textContent = melhor.nome;
+  const pri = document.getElementById("pri");
+  pri.textContent = prioridade;
+  pri.className = "v " + (prioridade === "Alta" ? "alta" : prioridade === "Média" ? "media" : "baixa");
+  document.getElementById("conf").textContent = confianca + "%";
+  document.getElementById("bar").style.width = confianca + "%";
+  document.getElementById("prob").textContent = "Confiança da categoria (estimativa da demonstração): " + confianca + "%";
+  document.getElementById("sugestao").innerHTML = "<strong>Sugestão de primeira resposta:</strong> " + SUGESTOES[melhor.nome];
+  document.getElementById("sla").innerHTML = "<strong>Meta de SLA (" + prioridade + "):</strong> " + SLA[prioridade];
+}
+
+document.getElementById("analyzeBtn").addEventListener("click", analisar);
+document.querySelectorAll(".examples button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.getElementById("chamadoText").value = EXEMPLOS[b.dataset.ex];
+    analisar();
+  });
+});
+// Permite abrir a demo já com um exemplo analisado: ?exemplo=rede|acesso|impressao
+const params = new URLSearchParams(location.search);
+const ex = params.get("exemplo");
+if (ex && EXEMPLOS[ex]) { document.getElementById("chamadoText").value = EXEMPLOS[ex]; analisar(); }
+</script>
+</body>
+</html>
