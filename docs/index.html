@@ -246,7 +246,17 @@ document.querySelectorAll(".examples button").forEach(b => {
 // Permite abrir a demo já com um exemplo analisado: ?exemplo=rede|acesso|impressao
 const params = new URLSearchParams(location.search);
 const ex = params.get("exemplo");
-if (ex && EXEMPLOS[ex]) { document.getElementById("chamadoText").value = EXEMPLOS[ex]; analisar(); }
+let textoDoAssistente = "";
+if (params.get("origem") === "assistente") {
+  try { textoDoAssistente = sessionStorage.getItem("textoChamadoAssistente") || ""; } catch (error) { textoDoAssistente = ""; }
+}
+if (textoDoAssistente) {
+  document.getElementById("chamadoText").value = textoDoAssistente;
+  analisar();
+} else if (ex && EXEMPLOS[ex]) {
+  document.getElementById("chamadoText").value = EXEMPLOS[ex];
+  analisar();
+}
 </script>
 </body>
 </html>
