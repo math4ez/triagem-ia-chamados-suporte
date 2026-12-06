@@ -136,6 +136,69 @@ saída do modelo treinado.
 └── README.md
 ```
 
+## Decisões de arquitetura
+
+### 1. Como foi moldado o banco de dados?
+
+Não há banco de dados relacional. A base de treino é
+`dados/chamados_exemplo.csv`, com `titulo`, `descricao`, `categoria` e
+`prioridade`. São 100 chamados sintéticos em português: 20 em cada categoria
+(Rede, Acesso, Software, Hardware e Impressão) e prioridades Alta, Média ou
+Baixa. Título e descrição são concatenados para formar o texto de treino. Os
+modelos ficam em memória e as classificações não são persistidas. Para
+integração, um chamado classificado pode ser exportado como uma linha CSV com
+identificação, abertura, fechamento, categoria, prioridade, status, SLA,
+confiança, origem e descrição.
+
+### 2. Como foi resolvida a parte de autenticação?
+
+Não há autenticação, porque o projeto é uma CLI, uma interface Streamlit local
+e uma demo estática, sem contas de usuário e sem persistência dos chamados.
+Isso é adequado apenas para demonstração. Em um ambiente corporativo, a
+triagem deveria ficar atrás de SSO/OAuth2, com permissões por perfil, auditoria
+das classificações e proteção dos dados dos chamados.
+
+### 3. Como foram integrados os serviços externos, se houver?
+
+Não há chamada a API externa. A integração é feita com os outros projetos do
+fluxo de suporte: a demo recebe o texto sugerido pelo Assistente de suporte
+com RAG por `sessionStorage` e envia o chamado classificado ao Relatório
+automático de chamados pelo mesmo mecanismo ou por download/upload do CSV
+padronizado. Na versão Python, a CLI e o Streamlit geram esse CSV. Assim, os
+projetos continuam independentes e nenhum dado precisa sair do navegador ou da
+máquina do usuário.
+
+### 4. Como foram tratados os erros?
+
+A interface impede classificar texto vazio e a CLI encerra com instruções de
+uso quando o chamado não é informado. Se o navegador bloquear o
+`sessionStorage`, o CSV baixado continua disponível como alternativa; se a
+leitura do texto vindo do assistente falhar, a triagem abre normalmente sem
+esse preenchimento. Erros de leitura da base ou de treino ainda não têm
+tratamento amigável próprio. A confiança da categoria é exibida, mas ainda não
+há limiar que envie automaticamente casos incertos para revisão humana.
+
+### 5. Como foi estruturado o projeto e por quê?
+
+`triagem.py` concentra dados, treino, classificação, regras de prioridade,
+avaliação, CLI e exportação do contrato CSV. `app.py` contém somente a
+interface Streamlit, `docs/index.html` é a demo estática e
+`tests/test_triagem.py` protege o formato de integração com o relatório. Essa
+organização separa a lógica de IA da apresentação e permite reutilizar o mesmo
+núcleo em terminal, interface web e integração por arquivo. A demo usa regras e
+palavras-chave para reproduzir o comportamento; a confiança nela é uma
+estimativa da demonstração, não a saída do modelo Python.
+
+### 6. Como foi utilizada a IA dentro desse software?
+
+São treinados dois classificadores supervisionados: um para categoria e outro
+para prioridade. Ambos usam TF-IDF de palavras (1–2 gramas) e de caracteres
+(3–5 gramas), combinados em um `FeatureUnion`, seguidos de regressão logística.
+A categoria define a sugestão de primeira resposta. A prioridade é híbrida: o
+modelo propõe um nível e regras explícitas de impacto — como setor parado,
+audiência no mesmo dia ou sistema fora do ar — podem elevá-la; sinais de tarefa
+planejada podem reduzi-la. Não há LLM nem serviço externo de IA.
+
 ## Limitações (honestidade técnica)
 
 - A base de treino é **sintética e pequena** (100 exemplos), criada para
