@@ -35,6 +35,12 @@
   .prob { font-size: 14px; color: #9ca3af; }
   .tip { margin-top: 14px; background: #1f1f1f; border-left: 3px solid #00ff9d; padding: 12px; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; }
   .tip strong { color: #fff; }
+  .integration { margin-top: 18px; padding-top: 18px; border-top: 1px solid #2a2a2a; }
+  .integration p { color: #9ca3af; font-size: 14px; line-height: 1.55; margin: 0 0 12px; }
+  .integration-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .integration-actions button { flex: 1 1 210px; border-radius: 10px; padding: 12px; font: inherit; font-weight: 700; cursor: pointer; }
+  .send-report { background: #00ff9d; color: #000; border: none; }
+  .download-csv { background: #222; color: #e5e5e5; border: 1px solid #333; }
   .note { margin-top: 24px; font-size: 13px; color: #9ca3af; line-height: 1.6; }
   footer { margin-top: 32px; font-size: 13px; color: #9ca3af; text-align: center; }
 </style>
@@ -64,9 +70,17 @@
       <div class="prob" id="prob"></div>
       <div class="tip" id="sugestao"></div>
       <div class="tip" id="sla"></div>
+      <div class="integration">
+        <p><strong style="color:#fff">Fluxo integrado:</strong> envie este chamado classificado para o Relatório automático ou baixe o CSV padronizado. Nenhum dado sai do navegador.</p>
+        <div class="integration-actions">
+          <button class="send-report" type="button" id="sendReportBtn">Enviar para o relatório</button>
+          <button class="download-csv" type="button" id="downloadCsvBtn">Baixar CSV para o relatório</button>
+        </div>
+      </div>
     </div>
   </div>
 
+  <p class="note">Integração leve: a triagem exporta categoria, prioridade, SLA e confiança num CSV padronizado que o <a href="https://math4ez.github.io/Portfolio-PRINCIPAL/relatorio-chamados/">Relatório automático de chamados</a> lê diretamente. Os projetos continuam separados; o CSV é a ponte entre eles.</p>
   <p class="note">Como funciona: a versão em Python treina dois classificadores TF-IDF + Regressão Logística sobre 100 chamados de exemplo em português (5 categorias: Rede, Acesso, Software, Hardware e Impressão), com prioridade híbrida — o modelo é ajustado por regras explícitas de impacto (ex.: "todo o setor parado", "audiência hoje"). Esta página replica as regras de palavras-chave por categoria e as regras de impacto da prioridade. É uma demonstração: a confiança aqui é uma estimativa, não a saída do modelo treinado.</p>
   <footer>Projeto de <a href="https://math4ez.github.io/Portfolio-PRINCIPAL/">Matheus Brasil</a> · Código-fonte no <a href="https://github.com/math4ez/triagem-ia-chamados-suporte">GitHub</a></footer>
 </div>
@@ -99,6 +113,8 @@ const SLA = {
   "Média": "1ª resposta em 4h · resolução em 8h",
   "Baixa": "1ª resposta em 8h · resolução em 24h"
 };
+const SLA_HORAS = { "Alta": 4, "Média": 8, "Baixa": 24 };
+let ultimoChamado = null;
 
 const SINAIS_ALTA = ["ninguém consegue", "todo o setor", "toda a sala", "prédio inteiro", "anexo inteiro", "audiência", "não consigo trabalhar", "urgente", "parado", "parada", "sem rede", "fora do ar", "bloquead", "tela azul", "erro 500", "não consigo acessar", "não consigo entrar", "venceu", "vencido", "desliga sozinho", "reinicia sozinho", "não liga", "apitando", "cheiro de queimado"];
 const SINAIS_BAIXA = ["configurar", "instalar", "criar usuário", "criar login", "trocar", "cadastrar", "quando puder", "preciso de outro", "atualizar o office", "assinatura de e-mail"];
@@ -127,9 +143,51 @@ function analisar() {
   document.getElementById("prob").textContent = "Confiança da categoria (estimativa da demonstração): " + confianca + "%";
   document.getElementById("sugestao").innerHTML = "<strong>Sugestão de primeira resposta:</strong> " + SUGESTOES[melhor.nome];
   document.getElementById("sla").innerHTML = "<strong>Meta de SLA (" + prioridade + "):</strong> " + SLA[prioridade];
+  ultimoChamado = {
+    id: "",
+    abertura: (() => { const d = new Date(); const pad = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; })(),
+    fechamento: "",
+    categoria: melhor.nome,
+    prioridade,
+    status: "Aberto",
+    sla_horas: SLA_HORAS[prioridade],
+    confianca_categoria: (confianca / 100).toFixed(2),
+    origem_triagem: "triagem-ia",
+    descricao: texto
+  };
+}
+
+function csvDoChamado() {
+  if (!ultimoChamado) return "";
+  const colunas = ["id", "abertura", "fechamento", "categoria", "prioridade", "status", "sla_horas", "confianca_categoria", "origem_triagem", "descricao"];
+  const escapar = valor => {
+    const texto = String(valor ?? "");
+    return /[";\n\r]/.test(texto) ? '"' + texto.replaceAll('"', '""') + '"' : texto;
+  };
+  return colunas.join(";") + "\n" + colunas.map(coluna => escapar(ultimoChamado[coluna])).join(";") + "\n";
+}
+
+function baixarCsv() {
+  const csv = csvDoChamado();
+  if (!csv) return;
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "chamado-triado.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function enviarParaRelatorio() {
+  const csv = csvDoChamado();
+  if (!csv) return;
+  try { sessionStorage.setItem("chamadoTriagemCsv", csv); } catch (error) { /* O CSV baixado continua como alternativa. */ }
+  location.href = "https://math4ez.github.io/Portfolio-PRINCIPAL/relatorio-chamados/?origem=triagem";
 }
 
 document.getElementById("analyzeBtn").addEventListener("click", analisar);
+document.getElementById("downloadCsvBtn").addEventListener("click", baixarCsv);
+document.getElementById("sendReportBtn").addEventListener("click", enviarParaRelatorio);
 document.querySelectorAll(".examples button").forEach(b => {
   b.addEventListener("click", () => {
     document.getElementById("chamadoText").value = EXEMPLOS[b.dataset.ex];

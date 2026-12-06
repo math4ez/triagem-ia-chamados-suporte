@@ -59,6 +59,25 @@ real o impacto pesa tanto quanto o texto do chamado.
 A sugestão de primeira resposta e a meta de SLA derivam da categoria e da
 prioridade, seguindo práticas de gestão de serviços de TI (ITIL).
 
+## Integração com o relatório de chamados
+
+Este projeto se integra de forma leve ao
+[Relatório automático de chamados de suporte](https://github.com/math4ez/relatorio-automatico-chamados-suporte):
+os dois continuam independentes, mas compartilham um contrato CSV.
+
+Depois de classificar um chamado, a demo e a interface Streamlit permitem
+baixar `chamado-triado.csv`. Na demo do portfólio, o botão **Enviar para o
+relatório** também transfere o registro no próprio navegador, sem servidor.
+O arquivo contém:
+
+```csv
+id;abertura;fechamento;categoria;prioridade;status;sla_horas;confianca_categoria;origem_triagem;descricao
+;2026-12-06 16:45:00;;Rede;Alta;Aberto;4;0.87;triagem-ia;A internet do setor caiu
+```
+
+Assim, o fluxo fica completo: **texto do chamado → classificação por IA →
+registro padronizado → indicadores de volume, resolução e SLA**.
+
 ### Por que a prioridade acerta menos (0,61)?
 
 Honestidade técnica: a categoria depende quase só das palavras do chamado
@@ -85,7 +104,8 @@ pip install -r requirements.txt
 
 ```bash
 python triagem.py "O computador do plenário não liga e a audiência é hoje"
-python triagem.py --avaliar   # acurácia numa divisão treino/teste
+python triagem.py "A internet do setor caiu" --csv > chamado-triado.csv
+python triagem.py --avaliar   # acurácia média em validação cruzada (5 folds)
 ```
 
 **Interface web (Streamlit):**
@@ -110,6 +130,7 @@ saída do modelo treinado.
 ├── docs/
 │   ├── index.html                 # demonstração estática (HTML + JS)
 │   └── screenshots/               # prints da demo e do Streamlit
+├── tests/test_triagem.py          # teste do contrato CSV com o relatório
 ├── requirements.txt
 ├── LICENSE                        # MIT
 └── README.md
@@ -128,6 +149,7 @@ saída do modelo treinado.
 ## Próximos passos
 
 - [ ] Conectar ao Azure AI Language para classificação e extração de entidades
+- [x] Exportar CSV padronizado para o relatório automático de chamados
 - [ ] Expor como API (FastAPI) para integrar ao sistema de chamados
 - [ ] Re-treinar com chamados reais (anonimizados) e medir a acurácia em produção
 - [ ] Adicionar detecção de sentimento/frustração do usuário

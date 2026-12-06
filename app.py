@@ -6,7 +6,13 @@ Execute com:
 
 import streamlit as st
 
-from triagem import carregar_dados, classificar, treinar
+from triagem import (
+    carregar_dados,
+    classificar,
+    exportar_csv_relatorio,
+    registro_para_relatorio,
+    treinar,
+)
 
 st.set_page_config(page_title="Triagem IA — Chamados de Suporte", page_icon="🎫")
 
@@ -55,6 +61,25 @@ if st.button("Classificar chamado", type="primary"):
 
         st.subheader("Meta de SLA")
         st.success(resultado["sla"])
+
+        st.subheader("Continuar no relatório")
+        st.write(
+            "Baixe o chamado classificado no CSV padronizado e envie o arquivo "
+            "ao projeto Relatório automático de chamados para gerar os indicadores."
+        )
+        csv_relatorio = exportar_csv_relatorio(
+            [registro_para_relatorio(texto, resultado)]
+        )
+        st.download_button(
+            "Baixar CSV para o relatório",
+            data=csv_relatorio.encode("utf-8-sig"),
+            file_name="chamado-triado.csv",
+            mime="text/csv",
+        )
+        st.link_button(
+            "Abrir demo do relatório",
+            "https://math4ez.github.io/Portfolio-PRINCIPAL/relatorio-chamados/",
+        )
 
 with st.expander("Como funciona"):
     st.write(

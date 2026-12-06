@@ -19,8 +19,12 @@ Uso (linha de comando)
     python triagem.py "A internet do setor caiu e ninguém consegue trabalhar"
 
     python triagem.py --avaliar   # mostra a acurácia média em validação cruzada (5 folds)
+    python triagem.py "texto do chamado" --csv  # imprime o CSV para o relatório
 """
 
+import csv
+from datetime import datetime
+from io import StringIO
 import sys
 from pathlib import Path
 
@@ -63,6 +67,25 @@ SLA = {
     "Média": "1ª resposta em 4h · resolução em 8h",
     "Baixa": "1ª resposta em 8h · resolução em 24h",
 }
+
+# Meta numérica de resolução usada no CSV compartilhado com o projeto
+# "Relatório automático de chamados de suporte".
+SLA_HORAS = {"Alta": 4, "Média": 8, "Baixa": 24}
+
+# Contrato de integração entre a triagem e o relatório. Os dois projetos
+# continuam independentes; este CSV é a ponte entre eles.
+COLUNAS_RELATORIO = [
+    "id",
+    "abertura",
+    "fechamento",
+    "categoria",
+    "prioridade",
+    "status",
+    "sla_horas",
+    "confianca_categoria",
+    "origem_triagem",
+    "descricao",
+]
 
 # Sinais de impacto/urgência que ajustam a prioridade do modelo.
 # Na triagem real, o impacto (quantas pessoas paradas, audiência hoje)
@@ -139,7 +162,46 @@ def classificar(texto: str, modelos) -> dict:
         "confianca": round(confianca, 2),
         "sugestao": SUGESTOES[str(categoria)],
         "sla": SLA[str(prioridade)],
+        "sla_horas": SLA_HORAS[str(prioridade)],
     }
+
+
+def registro_para_relatorio(
+    texto: str,
+    resultado: dict,
+    abertura: datetime | None = None,
+    chamado_id: str = "",
+) -> dict:
+    """Monta uma linha no formato aceito pelo relatório de chamados."""
+    abertura = abertura or datetime.now().astimezone()
+    return {
+        "id": chamado_id,
+        "abertura": abertura.strftime("%Y-%m-%d %H:%M:%S"),
+        "fechamento": "",
+        "categoria": resultado["categoria"],
+        "prioridade": resultado["prioridade"],
+        "status": "Aberto",
+        "sla_horas": resultado.get(
+            "sla_horas", SLA_HORAS[resultado["prioridade"]]
+        ),
+        "confianca_categoria": resultado["confianca"],
+        "origem_triagem": "triagem-ia",
+        "descricao": texto.strip(),
+    }
+
+
+def exportar_csv_relatorio(registros: list[dict]) -> str:
+    """Exporta registros classificados no contrato CSV do relatório."""
+    saida = StringIO(newline="")
+    escritor = csv.DictWriter(
+        saida, fieldnames=COLUNAS_RELATORIO, delimiter=";"
+    )
+    escritor.writeheader()
+    for registro in registros:
+        escritor.writerow(
+            {coluna: registro.get(coluna, "") for coluna in COLUNAS_RELATORIO}
+        )
+    return saida.getvalue()
 
 
 def avaliar(df: pd.DataFrame) -> dict:
@@ -177,6 +239,7 @@ def avaliar(df: pd.DataFrame) -> dict:
 def main():
     if len(sys.argv) < 2:
         print("Uso: python triagem.py \"texto do chamado\"")
+        print("     python triagem.py \"texto do chamado\" --csv")
         print("     python triagem.py --avaliar")
         sys.exit(1)
 
@@ -189,9 +252,17 @@ def main():
         print(f"Amostras na base: {resultado['amostras']}")
         return
 
-    texto = " ".join(sys.argv[1:])
+    exportar_csv = "--csv" in sys.argv[1:]
+    texto = " ".join(arg for arg in sys.argv[1:] if arg != "--csv")
+    if not texto.strip():
+        print("Uso: python triagem.py \"texto do chamado\" [--csv]")
+        sys.exit(1)
     modelos = treinar(df)
     resultado = classificar(texto, modelos)
+
+    if exportar_csv:
+        print(exportar_csv_relatorio([registro_para_relatorio(texto, resultado)]), end="")
+        return
 
     print(f"Categoria:  {resultado['categoria']} (confiança {resultado['confianca']})")
     print(f"Prioridade: {resultado['prioridade']}")
