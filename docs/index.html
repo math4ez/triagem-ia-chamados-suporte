@@ -135,9 +135,9 @@
       <p class="sub">Classifique a solicitação, defina a prioridade e encaminhe o registro ao relatório de indicadores sem redigitar os dados.</p>
     </div>
     <div class="queue-meta" aria-label="Resumo do modelo">
-      <div><span>Categorias</span><strong>5 áreas</strong></div>
-      <div><span>Base</span><strong>100 chamados</strong></div>
-      <div><span>Idioma</span><strong>Português</strong></div>
+      <div><span>Categorias</span><strong>7 áreas</strong></div>
+      <div><span>Base real</span><strong>2.229 chamados</strong></div>
+      <div><span>Teste</span><strong>80,5% acurácia</strong></div>
     </div>
   </div>
 
@@ -146,12 +146,12 @@
       <div class="panel-head"><h2 id="ticket-title">Novo chamado</h2><span>Descrição do solicitante</span></div>
       <div class="panel-body">
         <label for="chamadoText">Descrição da solicitação</label>
-        <textarea id="chamadoText" placeholder="Ex.: A internet do setor caiu e ninguém consegue acessar os sistemas."></textarea>
+        <textarea id="chamadoText" placeholder="Ex.: Outlook is not synchronizing and Teams keeps asking for credentials."></textarea>
         <p class="template-label">Modelos para teste</p>
         <div class="examples">
-          <button type="button" data-ex="rede">Rede fora do ar</button>
-          <button type="button" data-ex="acesso">Liberar acesso ao PJe</button>
-          <button type="button" data-ex="impressao">Impressora não imprime</button>
+          <button type="button" data-ex="acesso">Conta bloqueada</button>
+          <button type="button" data-ex="o365">Outlook não sincroniza</button>
+          <button type="button" data-ex="software">Instalar software</button>
         </div>
         <button class="analyze" type="button" id="analyzeBtn">Classificar chamado</button>
       </div>
@@ -182,31 +182,35 @@
 
   <div class="notes">
     <p class="note"><strong>Integração com indicadores.</strong> A triagem exporta categoria, prioridade, SLA e confiança num CSV que o <a href="https://math4ez.github.io/Portfolio-PRINCIPAL/relatorio-chamados/">Relatório automático de chamados</a> lê diretamente.</p>
-    <p class="note"><strong>Método.</strong> A versão em Python usa TF-IDF + Regressão Logística e regras explícitas de impacto para a prioridade. Nesta página, a confiança é uma estimativa da demonstração, não a saída do modelo treinado.</p>
+    <p class="note"><strong>Método e dados reais.</strong> A versão em Python treina TF-IDF + Regressão Logística balanceada em 1.572 chamados reais anonimizados do dataset público <a href="https://zenodo.org/records/7648117">Classification of IT Support Tickets</a> (Zenodo, CC BY 4.0) e acerta 80,5% das categorias nos 657 chamados de teste (F1 macro 0,7827). A prioridade é só regra de impacto, sem rótulo no dataset. Nesta página, a confiança é uma estimativa da demonstração, não a saída do modelo treinado.</p>
   </div>
   <footer><span>Projeto de <a href="https://math4ez.github.io/Portfolio-PRINCIPAL/">Matheus Brasil</a></span><a href="https://github.com/math4ez/triagem-ia-chamados-suporte">Código-fonte no GitHub</a></footer>
 </main>
 <script>
 const EXEMPLOS = {
-  rede: "A internet do setor caiu e ninguém consegue acessar os sistemas. Toda a sala da secretaria está sem internet desde as 8h.",
-  acesso: "Preciso liberar o acesso ao sistema PJe para o novo servidor do setor, para ele trabalhar nos processos.",
-  impressao: "A impressora do segundo andar não imprime e a fila de impressão está travada com vários documentos."
+  acesso: "I cannot log on, my password is not accepted and the account seems locked.",
+  o365: "Outlook is not synchronizing and Teams keeps asking for credentials.",
+  software: "Please install the new version of the accounting software."
 };
 
 const CATEGORIAS = [
-  { nome: "Rede", padroes: ["internet", "wifi", "wi-fi", "rede", "vpn", "dns", "switch", "cabo de rede", "ponto de rede", "sem internet", "fora do ar", "lentidão", "lenta", "link", "ip duplicado", "vlan"] },
-  { nome: "Acesso", padroes: ["senha", "login", "acesso", "bloquead", "usuário", "usuario", "active directory", "certificado", "autenticação", "dois fatores", "permissão", "pje", "criar usuário", "criar login"] },
-  { nome: "Software", padroes: ["sistema", "erro", "travando", "trava", "tela azul", "erro 500", "software", "programa", "aplicativo", "atualização", "versão", "não abre", "mensagem de erro"] },
-  { nome: "Hardware", padroes: ["notebook", "computador", "não liga", "tela", "teclado", "mouse", "monitor", "desliga sozinho", "reinicia sozinho", "apitando", "cheiro de queimado", "fonte", "memória", "hd", "bateria"] },
-  { nome: "Impressão", padroes: ["impressora", "imprimir", "imprime", "impressão", "toner", "papel", "fila de impressão", "atolamento"] }
+  { nome: "Active Directory", padroes: ["active directory", "senha", "password", "login", "log on", "locked", "bloquead", "usuário", "usuario", "account", "conta", "autenticação", "authentication", "permissão", "permission"] },
+  { nome: "Serviços de computador", padroes: ["impressora", "printer", "printing", "notebook", "laptop", "computador", "computer", "não liga", "does not turn on", "teclado", "keyboard", "mouse", "monitor", "bateria", "battery", "hardware"] },
+  { nome: "Fim de vida útil (EOL)", padroes: ["end of life", "eol", "fim de vida", "replacement", "substituir equipamento", "obsolete", "obsoleto"] },
+  { nome: "Arquivos e pastas compartilhadas", padroes: ["shared folder", "pasta compartilhada", "file share", "fileservice", "arquivo", "file access", "acesso à pasta", "network drive"] },
+  { nome: "Microsoft 365 (O365)", padroes: ["outlook", "teams", "office 365", "microsoft 365", "o365", "onedrive", "sharepoint", "synchronizing", "sincroniz"] },
+  { nome: "Software", padroes: ["software", "instalar", "install", "sistema", "programa", "aplicativo", "application", "erro", "error", "atualização", "update", "versão", "version"] },
+  { nome: "Suporte geral", padroes: ["suporte", "support", "ajuda", "help", "solicitação", "request"] }
 ];
 
 const SUGESTOES = {
-  "Rede": "Verificar link, switch e DHCP do setor; testar outro ponto de rede e confirmar se o problema atinge um usuário ou todo o setor.",
-  "Acesso": "Confirmar o usuário no Active Directory, verificar bloqueio, grupos de acesso e validade de senha/certificado.",
+  "Active Directory": "Confirmar o usuário no Active Directory, verificar bloqueio, grupos de acesso e validade de senha/certificado.",
+  "Serviços de computador": "Fazer diagnóstico do equipamento (cabos, fonte, memória e periféricos), testar com outro equipamento e avaliar necessidade de troca.",
+  "Fim de vida útil (EOL)": "Confirmar o ciclo de vida do equipamento, planejar a substituição e agendar a migração dos dados do usuário.",
+  "Arquivos e pastas compartilhadas": "Verificar permissões da pasta compartilhada, grupos de acesso e se o usuário alcança o servidor de arquivos pela rede.",
+  "Microsoft 365 (O365)": "Verificar licença e status da conta no Microsoft 365, sincronização do Outlook/Teams e autenticação multifator.",
   "Software": "Reproduzir o erro, registrar a mensagem exata e verificar versão, atualizações recentes e logs do sistema.",
-  "Hardware": "Fazer diagnóstico físico (cabos, fonte, memória), testar com outro equipamento e avaliar necessidade de troca.",
-  "Impressão": "Verificar fila de impressão, status da impressora na rede, toner e atolamento de papel."
+  "Suporte geral": "Confirmar o impacto e o escopo do problema com o solicitante e encaminhar para a fila especializada correspondente."
 };
 
 const SLA = {
@@ -217,8 +221,8 @@ const SLA = {
 const SLA_HORAS = { "Alta": 4, "Média": 8, "Baixa": 24 };
 let ultimoChamado = null;
 
-const SINAIS_ALTA = ["ninguém consegue", "todo o setor", "toda a sala", "prédio inteiro", "anexo inteiro", "audiência", "não consigo trabalhar", "urgente", "parado", "parada", "sem rede", "fora do ar", "bloquead", "tela azul", "erro 500", "não consigo acessar", "não consigo entrar", "venceu", "vencido", "desliga sozinho", "reinicia sozinho", "não liga", "apitando", "cheiro de queimado"];
-const SINAIS_BAIXA = ["configurar", "instalar", "criar usuário", "criar login", "trocar", "cadastrar", "quando puder", "preciso de outro", "atualizar o office", "assinatura de e-mail"];
+const SINAIS_ALTA = ["urgent", "nobody can work", "whole department", "cannot work", "locked", "critical", "asap", "ninguém consegue", "todo o setor", "toda a sala", "prédio inteiro", "anexo inteiro", "audiência", "não consigo trabalhar", "urgente", "parado", "parada", "sem rede", "fora do ar", "bloquead", "tela azul", "erro 500", "não consigo acessar", "não consigo entrar", "venceu", "vencido", "desliga sozinho", "reinicia sozinho", "não liga", "apitando", "cheiro de queimado"];
+const SINAIS_BAIXA = ["please install", "please create", "when possible", "no rush", "new employee", "request access", "please grant", "configurar", "instalar", "criar usuário", "criar login", "trocar", "cadastrar", "quando puder", "preciso de outro", "atualizar o office", "assinatura de e-mail"];
 
 function analisar() {
   const texto = document.getElementById("chamadoText").value.trim();
@@ -296,7 +300,7 @@ document.querySelectorAll(".examples button").forEach(b => {
     analisar();
   });
 });
-// Permite abrir a demo já com um exemplo analisado: ?exemplo=rede|acesso|impressao
+// Permite abrir a demo já com um exemplo analisado: ?exemplo=acesso|o365|software
 const params = new URLSearchParams(location.search);
 const ex = params.get("exemplo");
 let textoDoAssistente = "";

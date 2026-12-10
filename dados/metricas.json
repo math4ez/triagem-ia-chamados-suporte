@@ -1,0 +1,131 @@
+{
+  "dataset": "Classification of IT Support Tickets (Zenodo, CC BY 4.0)",
+  "doi": "10.5281/zenodo.7648117",
+  "amostras_total": 2229,
+  "amostras_treino": 1572,
+  "amostras_teste": 657,
+  "categorias": [
+    "Active Directory",
+    "Computer-Services",
+    "EOL",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+  ],
+  "acuracia": 0.8052,
+  "precisao_macro": 0.7915,
+  "recall_macro": 0.7834,
+  "f1_macro": 0.7827,
+  "f1_ponderado": 0.8096,
+  "por_categoria": {
+    "Active Directory": {
+      "precisao": 0.6087,
+      "recall": 0.5714,
+      "f1": 0.5895,
+      "suporte_teste": 49
+    },
+    "Computer-Services": {
+      "precisao": 0.8857,
+      "recall": 0.7561,
+      "f1": 0.8158,
+      "suporte_teste": 41
+    },
+    "EOL": {
+      "precisao": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "suporte_teste": 58
+    },
+    "Fileservice": {
+      "precisao": 0.9917,
+      "recall": 0.8696,
+      "f1": 0.9266,
+      "suporte_teste": 138
+    },
+    "O365": {
+      "precisao": 0.6154,
+      "recall": 0.8696,
+      "f1": 0.7207,
+      "suporte_teste": 92
+    },
+    "Software": {
+      "precisao": 0.5806,
+      "recall": 0.6207,
+      "f1": 0.6,
+      "suporte_teste": 58
+    },
+    "Support general": {
+      "precisao": 0.8585,
+      "recall": 0.7964,
+      "f1": 0.8263,
+      "suporte_teste": 221
+    }
+  },
+  "matriz_confusao": [
+    [
+      28,
+      0,
+      0,
+      0,
+      4,
+      1,
+      16
+    ],
+    [
+      0,
+      31,
+      0,
+      0,
+      4,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      58,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      1,
+      0,
+      120,
+      11,
+      3,
+      1
+    ],
+    [
+      4,
+      1,
+      0,
+      0,
+      80,
+      2,
+      5
+    ],
+    [
+      4,
+      1,
+      0,
+      0,
+      13,
+      36,
+      4
+    ],
+    [
+      8,
+      1,
+      0,
+      1,
+      18,
+      17,
+      176
+    ]
+  ],
+  "prioridade": "regra de impacto, sem rótulo no dataset e sem métrica"
+}

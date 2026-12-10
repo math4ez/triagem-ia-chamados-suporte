@@ -29,27 +29,31 @@ def carregar_modelos():
     return treinar(df), df
 
 
-modelos, df = carregar_modelos()
+modelo, df = carregar_modelos()
 
-exemplos = df["texto"].tolist()
+exemplos = [
+    "I cannot log on, my password is not accepted and the account seems locked.",
+    "Outlook is not synchronizing and Teams keeps asking for credentials.",
+    "Please install the new version of the accounting software.",
+]
 exemplo = st.selectbox(
     "Ou escolha um chamado de exemplo:",
     [""] + exemplos,
-    format_func=lambda t: "— Escolha —" if not t else t[:90] + ("..." if len(t) > 90 else ""),
+    format_func=lambda t: "— Escolha —" if not t else t,
 )
 
 texto = st.text_area(
     "Texto do chamado:",
     value=exemplo,
     height=120,
-    placeholder="Ex.: A internet do setor caiu e ninguém consegue acessar os sistemas.",
+    placeholder="Ex.: Outlook is not synchronizing and Teams keeps asking for credentials.",
 )
 
 if st.button("Classificar chamado", type="primary"):
     if not texto.strip():
         st.warning("Escreva ou escolha um chamado primeiro.")
     else:
-        resultado = classificar(texto, modelos)
+        resultado = classificar(texto, modelo)
 
         col1, col2, col3 = st.columns(3)
         col1.metric("Categoria", resultado["categoria"])
@@ -83,10 +87,14 @@ if st.button("Classificar chamado", type="primary"):
 
 with st.expander("Como funciona"):
     st.write(
-        "Dois classificadores treinados com TF-IDF + Regressão Logística "
-        "(scikit-learn) sobre uma base de exemplos de chamados em português. "
-        "A categoria define a sugestão de primeira resposta e a prioridade "
-        "define a meta de SLA, seguindo práticas de gestão de serviços (ITIL)."
+        "Classificador de categoria treinado com TF-IDF + Regressão "
+        "Logística balanceada (scikit-learn) em 1.572 chamados reais "
+        "anonimizados do dataset público Classification of IT Support "
+        "Tickets (Zenodo, CC BY 4.0), avaliado em 657 chamados de teste: "
+        "acurácia 0,8052 e F1 macro 0,7827 nas 7 categorias. A prioridade "
+        "não vem do dataset (sem rótulo): é definida só por regras de "
+        "impacto. A categoria define a sugestão de primeira resposta e a "
+        "prioridade define a meta de SLA (ITIL)."
     )
 
-st.caption("Base de exemplos sintética, em português, criada para demonstração.")
+st.caption("Base real pública: 2.229 chamados anonimizados (Zenodo, CC BY 4.0), majoritariamente em inglês. Prioridade por regra de impacto, sem métrica.")

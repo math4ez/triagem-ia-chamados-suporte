@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 venv/
 .streamlit/
+
+# Dataset real baixado localmente (não redistribuir chamados reais)
+dados/brutos/
+dados/chamados_reais.csv
