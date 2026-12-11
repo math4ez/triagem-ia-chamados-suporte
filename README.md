@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-orange)
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-red)
-![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-green)
+© 2026 Matheus Brasil. Todos os direitos reservados.
 
 Classificação automática de chamados de suporte: a partir do texto que o
 usuário escreve ao abrir o chamado, a IA identifica a **categoria** em uma
@@ -283,3 +283,7 @@ DOI [10.5281/zenodo.7648117](https://doi.org/10.5281/zenodo.7648117).
 - LinkedIn: [linkedin.com/in/matheus-brasil-8a0528203](https://www.linkedin.com/in/matheus-brasil-8a0528203)
 - GitHub: [github.com/math4ez](https://github.com/math4ez)
 - Portfólio: [math4ez.github.io/Portfolio-PRINCIPAL](https://math4ez.github.io/Portfolio-PRINCIPAL/)
+
+## Licença
+
+© 2026 Matheus Brasil. Todos os direitos reservados. Este código é disponibilizado apenas para visualização no portfólio; não é permitido copiar, usar, modificar ou redistribuir sem autorização prévia.
